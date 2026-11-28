@@ -20,6 +20,17 @@ You have two ways to connect your building to AWS. A **Site-to-Site VPN** (Virtu
 
 - **Client VPN** is the cousin: it connects **individual laptops** to a VPC — think "remote employees working from home," not "connect the datacenter."
 
+## VPN CloudHub
+
+What if your offices need to talk **to each other**, not just to AWS? **AWS VPN CloudHub** turns a shared **Virtual Private Gateway (VGW)** into a hub for your on-premises networks — think of AWS as the junction connecting the roads from each office.
+
+- Multiple Site-to-Site VPN connections terminate on the **same VGW**; a headquarters connected via Direct Connect to that VGW can participate too.
+- Use **dynamic BGP routing**, distinct BGP ASNs for the VPN customer gateways, and non-overlapping site CIDRs.
+- No separate CloudHub appliance or additional CloudHub service charge; normal connection and transfer charges apply.
+- **THE trap:** VPC Peering connects two VPCs, not offices, and does not support edge-to-edge routing through a peer's VPN or Direct Connect gateway.
+
+Source: [AWS VPN CloudHub](https://docs.aws.amazon.com/vpn/latest/s2svpn/VPN_CloudHub.html).
+
 ## Direct Connect (DX)
 
 - **Dedicated private fiber** from your location to AWS. Never touches the public internet.
@@ -59,6 +70,8 @@ Source: [AWS Transit Gateway VPN](https://docs.aws.amazon.com/whitepapers/latest
 
 ## Question patterns
 
+> *"Branch offices on VPN and headquarters on DX need to communicate with each other"* → **VPN CloudHub** (shared VGW, BGP routing)
+
 > *"Transferring 5 TB nightly; VPN performance is inconsistent"* → **Direct Connect** (dedicated fiber = consistent throughput for big regular transfers)
 
 > *"Cost-effective backup for an existing Direct Connect link"* → **Site-to-Site VPN failover** ("cost-effective backup" is the VPN's middle name)
@@ -86,6 +99,7 @@ Source: [AWS Transit Gateway VPN](https://docs.aws.amazon.com/whitepapers/latest
 | Encrypt Direct Connect | VPN over DX |
 | Cost-effective DX backup | Site-to-Site VPN |
 | One DX → many VPCs/regions | Direct Connect Gateway |
+| On-premises offices → each other via shared VGW | VPN CloudHub |
 | Remote workers → VPC | Client VPN |
 | Private VIF / Public VIF / Transit VIF | VPC / public services / Transit Gateway |
 
