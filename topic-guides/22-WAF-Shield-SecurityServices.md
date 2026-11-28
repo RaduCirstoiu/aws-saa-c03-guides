@@ -71,6 +71,7 @@ These are pure matching questions. Burn in the one-liners:
 | **Macie** | **PII / sensitive data discovery in S3** (ML finds credit cards, SSNs) |
 | **Inspector** | **Vulnerability scanner** — **CVEs** on **EC2 (via SSM agent), ECR container images, Lambda** |
 | **Security Hub** | **Aggregation dashboard** — collects findings from all the above + runs compliance standards (CIS, PCI) |
+| **Security Lake** | **Centralized security data lake in S3** — collects security logs/events from AWS, third-party and on-premises sources, normalizes them to **OCSF** (Open Cybersecurity Schema Framework) for analytics |
 | **Detective** | **Investigate AFTER a finding** — builds a graph of relationships to find **root cause** |
 | **Artifact** | **Download AWS compliance reports** (SOC, PCI, ISO) to hand to auditors |
 
@@ -87,6 +88,8 @@ GuardDuty/Macie/Inspector ──findings──▶ Security Hub (one dashboard)
 THE trap: *"GuardDuty vs Inspector"* — GuardDuty watches **behavior in logs** (threats happening now); Inspector scans **software for vulnerabilities** (holes that *could* be exploited). Threat = GuardDuty; CVE = Inspector.
 
 THE trap: *"Macie for EC2 or RDS"* → no. **Macie is S3-only.**
+
+THE trap: *"Security Hub vs Security Lake"* — Security Hub is the security crew's **dashboard of findings**; Security Lake is its **central evidence archive**. It stores normalized security data in S3 in an open format (OCSF), ready for analytics. Want one place to see alerts and compliance findings? **Security Hub**. Want one place to collect and analyze security logs across accounts, Regions and external sources? **Security Lake**. It is not itself a threat detector.
 
 ### THE network inspection vs analysis trap (Q53)
 
@@ -119,6 +122,8 @@ Source: [AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/late
 
 > *"Single pane of glass for security findings across all accounts and services"* → **Security Hub** (the aggregation dashboard).
 
+> *"Centralize security logs from multiple AWS accounts, Regions and on-premises sources in a common format for analytics"* → **Security Lake** (S3 + OCSF).
+
 > *"After a GuardDuty finding, analyze and identify the root cause of the incident"* → **Detective** (post-finding investigation graph).
 
 > *"Auditor requests AWS's SOC 2 / PCI compliance reports"* → **Artifact** (self-service report downloads).
@@ -140,6 +145,7 @@ Source: [AWS Network Firewall](https://docs.aws.amazon.com/network-firewall/late
 | PII in S3 | Macie |
 | CVEs on EC2/ECR/Lambda | Inspector |
 | One findings dashboard + compliance checks | Security Hub |
+| Centralized security logs / S3 data lake / OCSF | Security Lake |
 | Root cause after a finding | Detective |
 | SOC/PCI/ISO reports for auditors | Artifact |
 
