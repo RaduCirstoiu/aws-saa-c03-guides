@@ -126,6 +126,8 @@ RPO (Recovery Point Objective) = how much data you may lose; RTO (Recovery Time 
 
 > *"Show CPU and memory by process on an RDS instance."* → **Enhanced Monitoring**, not CloudWatch `CPUUtilization`.
 
+**Pricing trap:** eligible RDS/Aurora and other database usage can now qualify for a **Database Savings Plan** (1-year $/hour commitment, no upfront). Compute SP does not cover databases. See [EC2 pricing and Savings Plans](03-EC2.md) and [AWS eligibility](https://aws.amazon.com/savingsplans/database-pricing/).
+
 ## Pocket card
 
 | Keyword in question | Answer |
