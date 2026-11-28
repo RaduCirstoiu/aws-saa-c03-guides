@@ -16,7 +16,7 @@ AWS billing tools all sound alike, so think of your AWS bill as a household budg
 | **Cost Allocation Tags** | Tag resources (team/project), then slice costs by tag — must be **activated in the Billing console** | "cost per team/department/project," "chargeback" |
 
 Two footnotes:
-- **Savings Plans / Reserved Instances** are the *commitment discounts* themselves (covered with EC2 pricing) — Cost Explorer is where AWS **recommends** buying them based on your history.
+- **Savings Plans / Reserved Instances** are the *commitment discounts* themselves (all four types covered in [EC2 pricing](03-EC2.md)) — Cost Explorer is where AWS **recommends** buying them based on your history. **AWS Budgets** can alert on RI/Savings Plan utilization or coverage; no paid Support subscription required.
 - **Billing Conductor** — niche one-liner: build *customized* (pro forma) billing views/rates for showing costs to internal groups or customers.
 
 THE trap: **Budgets alerts, Explorer analyzes.** If the scenario wants a *notification when spending hits X%*, Cost Explorer is the decoy — it has forecasts but doesn't page you. And in the other direction, Budgets won't give you pretty historical breakdowns.
