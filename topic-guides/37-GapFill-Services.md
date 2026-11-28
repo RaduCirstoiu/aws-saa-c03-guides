@@ -88,6 +88,8 @@ THE trap: "streaming" alone → Kinesis; but "**Kafka**" named explicitly → **
 | **Lex** | **Chatbots** (the tech behind Alexa) | "conversational bot" |
 | **SageMaker** | Build/train/deploy **custom ML models** | "data scientists need to train models" |
 
+THE pricing trap: **SageMaker AI Savings Plans** cover eligible ML usage; Compute Savings Plans don't. See [EC2 pricing](03-EC2.md).
+
 THE trap: scanned invoice/form extraction → **Textract**, not Rekognition (images ≠ documents) and not Comprehend (that's meaning, not extraction).
 
 **Kinesis Video Streams** — **ingest/store live video streams** from cameras or devices; **Rekognition Video** analyzes video and **SNS** can alert via SMS. Signal: *\"surveillance camera feed → analyze people/objects → text security team\"*. **THE trap:** Kinesis **Data** Streams is for generic streaming records; Kinesis **Video** Streams handles video media. **App2Container** just containerizes existing apps; **SageMaker Autopilot** automates model-building — neither is the managed camera-ingestion pipeline.
@@ -191,6 +193,7 @@ One service, several exam-favorite features:
 | Intelligent doc search | Kendra |
 | Recommendations / forecasts / chatbots | Personalize / Forecast / Lex |
 | Custom ML | SageMaker |
+| ML training / inference / notebooks, steady spend | SageMaker AI Savings Plan |
 | No-SSH access / fleet scripts / auto-patching | Session Manager / Run Command / Patch Manager |
 | Batch jobs > 15 min, Docker | AWS Batch |
 | GraphQL, offline sync | AppSync |
