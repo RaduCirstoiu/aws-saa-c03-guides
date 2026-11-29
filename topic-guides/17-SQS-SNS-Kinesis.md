@@ -72,7 +72,13 @@ SNS → **multiple SQS queues**. Why not SNS alone? **Durability**: if the fraud
 1. **MULTIPLE consumers read the SAME data** (in SQS, one worker takes the message and it's gone; in the river, everyone on the bank sees the same water).
 2. **REPLAY**: data is retained (**24 hours default, up to 365 days**) — rewind and reprocess.
 
-Capacity unit = the **shard**: **1 MB/s in, 2 MB/s out**, and **ordering is guaranteed per shard** (partition key decides the shard). More throughput = more shards.
+Capacity unit = the **shard**: **1 MB/s or 1,000 records/s in, 2 MB/s shared read**, and **ordering is guaranteed per shard** (partition key decides the shard). More sustained byte throughput = more shards.
+
+**Producer batching — collection vs aggregation (exam trap):**
+- **Collection (`PutRecords`):** up to 500 separate Kinesis records in one API call. Fewer API calls, but each record still counts toward the 1,000 records/s shard limit.
+- **Aggregation (Kinesis Producer Library, KPL):** packs multiple small application messages into ONE Kinesis record, reducing record count without adding shards. KPL handles buffering, collection and retries on the producer side.
+- **Kinesis Client Library (KCL):** consumer-side library that automatically deaggregates KPL records, coordinates shard processing and supports checkpointing. Application DTOs do not need to change when both sides use compatible libraries.
+- **THE trap:** many small messages sent individually + write throttling (`ProvisionedThroughputExceededException`) + minimum cost → **KPL aggregation** if the record-count limit is the bottleneck. If the sustained byte limit is exceeded, increase shard capacity; batching alone cannot fix it. Uneven partition keys → check for hot shards.
 
 **Enhanced Fan-Out (EFO)** — give each reader its own pipe:
 - **Standard consumers:** share **2 MB/s per shard** across ALL standard consumers (polling).
@@ -115,6 +121,7 @@ Existing on-prem app speaking **open broker protocols — MQTT, AMQP, JMS, STOMP
 > *"Some SQS messages are being processed twice"* → **Increase the visibility timeout** (processing outlasts the hiding window)
 > *"Messages that repeatedly fail are blocking the queue"* → **Dead-Letter Queue with MaxReceiveCount** (quarantine poison messages)
 > *"Clickstream analytics: two applications must consume the same real-time data, with ability to reprocess yesterday"* → **Kinesis Data Streams** (multiple consumers + replay = its two kill-shots)
+> *"Many small Kinesis writes are throttled; minimize shard costs"* → **KPL aggregation** (reduces physical record count, unlike `PutRecords` alone)
 > *"Multiple Kinesis consumers need independent read throughput / lower latency"* → **Enhanced Fan-Out** (dedicated 2 MB/s per shard per consumer)
 > *"Stream IoT telemetry into S3 with the least operational overhead, no custom code"* → **Kinesis Data Firehose** (zero-code delivery truck to S3)
 > *"Reduce cost of consumers polling an often-empty queue"* → **Long polling (20s)** (fewer empty receives)
@@ -138,7 +145,9 @@ Existing on-prem app speaking **open broker protocols — MQTT, AMQP, JMS, STOMP
 | One → many, PUSH, instant | SNS (stores nothing) |
 | Notify many, durably | SNS → multiple SQS (fan-out) |
 | Multiple consumers, same data, replay | Kinesis Data Streams (24h–365d) |
-| Shard throughput | 1 MB/s in, 2 MB/s shared read, order per shard |
+| Shard throughput | 1 MB/s or 1,000 records/s in, 2 MB/s shared read, order per shard |
+| Many small writes / record-count throttling | KPL aggregation (KCL deaggregates) |
+| Fewer producer API calls | `PutRecords` collection (same record count) |
 | Dedicated read throughput per consumer | Enhanced Fan-Out (2 MB/s per shard per consumer) |
 | Stream → S3, zero code, ~60s | Firehose (S3/Redshift/OpenSearch/Splunk) |
 | MQTT / AMQP / JMS / RabbitMQ | Amazon MQ |
