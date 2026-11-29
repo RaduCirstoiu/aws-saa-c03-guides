@@ -74,6 +74,11 @@ SNS → **multiple SQS queues**. Why not SNS alone? **Durability**: if the fraud
 
 Capacity unit = the **shard**: **1 MB/s in, 2 MB/s out**, and **ordering is guaranteed per shard** (partition key decides the shard). More throughput = more shards.
 
+**Enhanced Fan-Out (EFO)** — give each reader its own pipe:
+- **Standard consumers:** share **2 MB/s per shard** across ALL standard consumers (polling).
+- **Enhanced Fan-Out:** each registered consumer gets a **dedicated 2 MB/s per shard** (push via HTTP/2, lower latency, extra cost).
+- **THE trap:** multiple consumers alone → Kinesis; multiple consumers competing for read throughput / needing dedicated throughput → **Enhanced Fan-Out**.
+
 Kinesis's kill-shots vs SQS: **"reprocess yesterday's data"** or **"two applications must read the same stream"** → Kinesis Data Streams, never SQS.
 
 ## Kinesis Data Firehose — the delivery truck
@@ -110,6 +115,7 @@ Existing on-prem app speaking **open broker protocols — MQTT, AMQP, JMS, STOMP
 > *"Some SQS messages are being processed twice"* → **Increase the visibility timeout** (processing outlasts the hiding window)
 > *"Messages that repeatedly fail are blocking the queue"* → **Dead-Letter Queue with MaxReceiveCount** (quarantine poison messages)
 > *"Clickstream analytics: two applications must consume the same real-time data, with ability to reprocess yesterday"* → **Kinesis Data Streams** (multiple consumers + replay = its two kill-shots)
+> *"Multiple Kinesis consumers need independent read throughput / lower latency"* → **Enhanced Fan-Out** (dedicated 2 MB/s per shard per consumer)
 > *"Stream IoT telemetry into S3 with the least operational overhead, no custom code"* → **Kinesis Data Firehose** (zero-code delivery truck to S3)
 > *"Reduce cost of consumers polling an often-empty queue"* → **Long polling (20s)** (fewer empty receives)
 > *"Migrate an on-prem RabbitMQ/ActiveMQ app using AMQP/JMS/MQTT without rewriting"* → **Amazon MQ** (protocol names = MQ)
@@ -132,7 +138,8 @@ Existing on-prem app speaking **open broker protocols — MQTT, AMQP, JMS, STOMP
 | One → many, PUSH, instant | SNS (stores nothing) |
 | Notify many, durably | SNS → multiple SQS (fan-out) |
 | Multiple consumers, same data, replay | Kinesis Data Streams (24h–365d) |
-| Shard throughput | 1 MB/s in, 2 MB/s out, order per shard |
+| Shard throughput | 1 MB/s in, 2 MB/s shared read, order per shard |
+| Dedicated read throughput per consumer | Enhanced Fan-Out (2 MB/s per shard per consumer) |
 | Stream → S3, zero code, ~60s | Firehose (S3/Redshift/OpenSearch/Splunk) |
 | MQTT / AMQP / JMS / RabbitMQ | Amazon MQ |
 | Workers scale on queue depth | ASG + CloudWatch queue metric |
